@@ -1,14 +1,321 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SURE BET | Football Demo</title>
-<style>
-:root{--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--gold:#f4c542;--text:#f4f7fb;--muted:#a9b5c8;--green:#21c17a;--line:#283750}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}
-header{background:#080d17;border-bottom:1px solid var(--line);padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
-.brand{font-size:25px;font-weight:900;letter-spacing:1px;color:var(--gold)}.tag{font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:3px}
-.balance{background:var(--panel);border:1px solid var(--line);padding:10px 12px;border-radius:12px;font-weight:bold}.balance span{color:var(--gold)}
-main{max-width:980px;margin:0 auto;padding:18px 14px 90px}
-.hero{background:linear-gradient(120deg,#17263b
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>NovaX — Crypto Dashboard</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --sidebar: #091426;
+      --panel: #0e1b2d;
+      --panel-2: #111f33;
+      --line: #1b2a40;
+      --text: #edf4ff;
+      --muted: #8e9db4;
+      --purple: #8b7cf6;
+      --cyan: #57d8d1;
+      --green: #2dd4a2;
+      --red: #f06478;
+      --yellow: #f6c768;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 220px 1fr; }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh;
+      background: var(--sidebar); border-right: 1px solid var(--line);
+      padding: 26px 18px 20px; display: flex; flex-direction: column;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 20px; font-weight: 800; margin: 0 10px 38px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--purple), #5b61df);
+      display: grid; place-items: center; box-shadow: 0 8px 28px rgba(139,124,246,.28);
+    }
+    .brand-mark svg { width: 19px; }
+    nav { display: grid; gap: 7px; }
+    .nav-item {
+      border: 0; width: 100%; min-height: 44px; border-radius: 10px;
+      color: var(--muted); background: transparent; display: flex;
+      align-items: center; gap: 12px; padding: 0 13px; text-align: left;
+    }
+    .nav-item svg { width: 18px; height: 18px; }
+    .nav-item.active { color: white; background: linear-gradient(90deg, rgba(139,124,246,.22), rgba(139,124,246,.07)); }
+    .nav-item.active svg { color: var(--purple); }
+    .profile {
+      margin-top: auto; border-top: 1px solid var(--line); padding: 18px 8px 0;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,#f6c768,#ef7c89); display:grid; place-items:center; color:#171c28; font-weight:800; }
+    .profile strong, .profile span { display: block; }
+    .profile strong { font-size: 13px; }
+    .profile span { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .main { min-width: 0; padding: 24px 32px 40px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+    .topbar h1 { font-size: 25px; margin: 0; letter-spacing: -.5px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-btn {
+      width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px;
+      background: var(--panel); color: var(--muted); display:grid; place-items:center;
+    }
+    .icon-btn svg { width: 18px; }
+    .primary {
+      height: 40px; border: 0; border-radius: 10px; padding: 0 16px;
+      background: var(--purple); color: white; font-weight: 750;
+      box-shadow: 0 9px 24px rgba(139,124,246,.18);
+    }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px,.8fr); gap: 18px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+    .balance-card { padding: 22px 24px 16px; min-height: 300px; }
+    .panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .eyebrow { color: var(--muted); font-size: 12px; }
+    .balance-row { display:flex; align-items:end; gap:10px; margin:10px 0 2px; }
+    .balance-row strong { font-size: 36px; letter-spacing:-1.5px; }
+    .change { color: var(--green); font-size: 12px; padding-bottom: 5px; }
+    .range-tabs { display:flex; gap:4px; background:#091322; border-radius:8px; padding:4px; }
+    .range-tabs button { border:0; background:transparent; color:var(--muted); border-radius:6px; font-size:11px; padding:6px 8px; }
+    .range-tabs button.active { background:var(--panel-2); color:white; }
+    .chart { width:100%; height:205px; display:block; margin-top:6px; overflow:visible; }
+    .chart .grid-line { stroke:#1a2940; stroke-width:1; }
+    .chart .area { fill:url(#areaGradient); }
+    .chart .line { fill:none; stroke:var(--purple); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+    .chart-label { fill:var(--muted); font-size:10px; }
+    .allocation { padding:22px; }
+    .allocation h2, .market h2 { font-size:16px; margin:0; }
+    .allocation-total { margin:20px 0 14px; }
+    .allocation-total span { color:var(--muted); font-size:12px; }
+    .allocation-total strong { display:block; font-size:26px; margin-top:4px; }
+    .asset-bar { height:9px; border-radius:9px; display:flex; overflow:hidden; background:var(--line); margin-bottom:18px; }
+    .asset-bar i { display:block; }
+    .asset-list { display:grid; gap:13px; }
+    .asset-row { display:grid; grid-template-columns:30px 1fr auto; align-items:center; gap:10px; font-size:12px; }
+    .coin { width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:white;font-size:11px; }
+    .asset-row .name { font-weight:700; }
+    .asset-row .pct { color:var(--muted); margin-top:2px; }
+    .asset-row .value { text-align:right; font-weight:700; }
+    .asset-row .value span { display:block; color:var(--muted); font-size:10px; font-weight:500; margin-top:2px; }
+    .market { grid-column:1 / -1; margin-top:18px; overflow:hidden; }
+    .market-head { padding:19px 22px 14px; display:flex; align-items:center; justify-content:space-between; }
+    .search { width:210px; height:36px; border:1px solid var(--line); background:#091322; color:var(--text); border-radius:9px; padding:0 12px; outline:none; }
+    .search:focus { border-color:var(--purple); }
+    table { width:100%; border-collapse:collapse; }
+    th { text-align:left; color:var(--muted); font-size:10px; letter-spacing:.6px; text-transform:uppercase; padding:10px 22px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+    td { padding:13px 22px; border-bottom:1px solid rgba(27,42,64,.72); font-size:13px; }
+    tbody tr:last-child td { border-bottom:0; }
+    tbody tr { transition:.15s; }
+    tbody tr:hover { background:rgba(139,124,246,.035); }
+    .market-coin { display:flex; align-items:center; gap:10px; font-weight:700; }
+    .market-coin small { color:var(--muted); font-weight:500; margin-left:3px; }
+    .up { color:var(--green); } .down { color:var(--red); }
+    .mini-chart { width:86px; height:32px; }
+    .trade { border:1px solid var(--line); background:transparent; color:var(--text); border-radius:8px; height:32px; padding:0 12px; }
+    .trade:hover { border-color:var(--purple); background:rgba(139,124,246,.08); }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(2,8,18,.72); backdrop-filter:blur(8px); display:none; place-items:center; z-index:20; padding:20px; }
+    .modal-backdrop.open { display:grid; }
+    .modal { width:min(420px,100%); background:#101d30; border:1px solid var(--line); border-radius:18px; padding:22px; box-shadow:0 24px 80px rgba(0,0,0,.45); }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; }
+    .modal h2 { margin:0; font-size:18px; }
+    .close { border:0;background:transparent;color:var(--muted);font-size:22px; }
+    .trade-tabs { display:grid;grid-template-columns:1fr 1fr;background:#091322;border-radius:10px;padding:4px;margin:20px 0 16px; }
+    .trade-tabs button { border:0;border-radius:7px;height:36px;background:transparent;color:var(--muted); }
+    .trade-tabs button.active { background:var(--green);color:#07111f;font-weight:800; }
+    .trade-tabs button[data-mode="sell"].active { background:var(--red);color:white; }
+    .field label { display:block;color:var(--muted);font-size:12px;margin-bottom:8px; }
+    .field input { width:100%;height:48px;border:1px solid var(--line);border-radius:10px;background:#091322;color:white;padding:0 14px;outline:none; }
+    .field input:focus { border-color:var(--purple); }
+    .order-summary { display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:14px 0 18px; }
+    .order-summary strong { color:white; }
+    .submit-order { width:100%; height:46px; border:0;border-radius:10px;background:var(--purple);color:white;font-weight:800; }
+    .toast { position:fixed;right:24px;bottom:24px;background:#14243a;border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.3);transform:translateY(80px);opacity:0;transition:.25s;z-index:30; }
+    .toast.show { transform:none;opacity:1; }
+    .mobile-menu { display:none; }
+    @media (max-width:900px) {
+      .app { grid-template-columns:76px 1fr; }
+      .sidebar { padding-inline:12px; }
+      .brand { margin-inline:9px; } .brand span, .nav-item span, .profile div { display:none; }
+      .nav-item { justify-content:center;padding:0; } .profile { justify-content:center;padding-inline:0; }
+      .grid { grid-template-columns:1fr; } .allocation { min-height:auto; }
+    }
+    @media (max-width:640px) {
+      .app { display:block; }
+      .sidebar { position:fixed;z-index:10;bottom:0;top:auto;width:100%;height:68px;border-right:0;border-top:1px solid var(--line);padding:8px 10px; }
+      .brand,.profile { display:none; } nav { grid-template-columns:repeat(5,1fr); }
+      .nav-item { min-height:52px; } .nav-item span { display:none; }
+      .main { padding:18px 14px 88px; }
+      .topbar { align-items:flex-start; } .topbar h1 { font-size:21px; }
+      .top-actions .icon-btn { display:none; }
+      .balance-card { padding:18px 16px 10px; }
+      .balance-row strong { font-size:30px; }
+      .chart { height:180px; }
+      .market { margin-top:0; }
+      .market-head { padding:16px; } .search { width:150px; }
+      th,td { padding-left:16px;padding-right:16px; }
+      th:nth-child(3), td:nth-child(3), th:nth-child(4), td:nth-child(4) { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.2 6l3.2 7.2L15.8 6 20 17.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <span>NovaX</span>
+      </div>
+      <nav aria-label="Main navigation">
+        <button class="nav-item active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Overview</span></button>
+        <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h18M5 8l-2 4 2 4M19 8l2 4-2 4"/><circle cx="12" cy="12" r="3"/></svg><span>Markets</span></button>
+        <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v12H4z"/><path d="M4 10h16M8 15h3"/></svg><span>Portfolio</span></button>
+        <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10l8-6 8 6v10"/><path d="M8 20v-6h8v6"/></svg><span>Earn</span></button>
+        <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-2.6V20a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L7.6 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 6.4 14H6v-2.6h.4A1.7 1.7 0 0 0 8 10.4a1.7 1.7 0 0 0-.3-1.9L7.6 8l1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 12.4 5v-.2H15V5a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2V14H21a1.7 1.7 0 0 0-1.6 1z"/></svg><span>Settings</span></button>
+      </nav>
+      <div class="profile">
+        <div class="avatar">JD</div>
+        <div><strong>Jordan Davis</strong><span>Demo account</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <h1>Overview</h1>
+        <div class="top-actions">
+          <button class="icon-btn" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></button>
+          <button class="primary" id="openTrade">Buy crypto</button>
+        </div>
+      </header>
+
+      <section class="grid">
+        <article class="panel balance-card">
+          <div class="panel-head">
+            <span class="eyebrow">Total portfolio balance</span>
+            <div class="range-tabs" aria-label="Chart range">
+              <button data-range="1D">1D</button><button data-range="1W">1W</button><button class="active" data-range="1M">1M</button><button data-range="1Y">1Y</button>
+            </div>
+          </div>
+          <div class="balance-row"><strong id="totalBalance">$42,678.31</strong><span class="change" id="balanceChange">+$2,180.40 (5.38%)</span></div>
+          <svg class="chart" viewBox="0 0 700 205" role="img" aria-label="Portfolio value chart">
+            <defs><linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b7cf6" stop-opacity=".32"/><stop offset="1" stop-color="#8b7cf6" stop-opacity="0"/></linearGradient></defs>
+            <line class="grid-line" x1="0" y1="35" x2="700" y2="35"/><line class="grid-line" x1="0" y1="95" x2="700" y2="95"/><line class="grid-line" x1="0" y1="155" x2="700" y2="155"/>
+            <path class="area" id="chartArea" d="M0 150 C38 146 55 168 92 158 C132 146 142 127 180 134 C220 143 237 112 275 119 C318 127 338 100 375 106 C414 112 434 71 472 82 C512 94 530 62 568 69 C612 77 648 38 700 48 L700 205 L0 205 Z"/>
+            <path class="line" id="chartLine" d="M0 150 C38 146 55 168 92 158 C132 146 142 127 180 134 C220 143 237 112 275 119 C318 127 338 100 375 106 C414 112 434 71 472 82 C512 94 530 62 568 69 C612 77 648 38 700 48"/>
+            <text class="chart-label" x="0" y="202">May 1</text><text class="chart-label" x="168" y="202">May 8</text><text class="chart-label" x="338" y="202">May 15</text><text class="chart-label" x="510" y="202">May 22</text><text class="chart-label" x="656" y="202">May 29</text>
+          </svg>
+        </article>
+
+        <aside class="panel allocation">
+          <h2>Portfolio allocation</h2>
+          <div class="allocation-total"><span>Current value</span><strong>$42,678.31</strong></div>
+          <div class="asset-bar" aria-label="Portfolio allocation"><i style="width:46%;background:#8b7cf6"></i><i style="width:28%;background:#57d8d1"></i><i style="width:16%;background:#f6c768"></i><i style="width:10%;background:#f06478"></i></div>
+          <div class="asset-list">
+            <div class="asset-row"><div class="coin" style="background:#f7931a">₿</div><div><div class="name">Bitcoin</div><div class="pct">46.0%</div></div><div class="value">$19,631.50<span>0.2845 BTC</span></div></div>
+            <div class="asset-row"><div class="coin" style="background:#627eea">◆</div><div><div class="name">Ethereum</div><div class="pct">28.0%</div></div><div class="value">$11,950.20<span>4.122 ETH</span></div></div>
+            <div class="asset-row"><div class="coin" style="background:#26a17b">₮</div><div><div class="name">Tether</div><div class="pct">16.0%</div></div><div class="value">$6,828.53<span>6,828 USDT</span></div></div>
+            <div class="asset-row"><div class="coin" style="background:#d24b92">S</div><div><div class="name">Solana</div><div class="pct">10.0%</div></div><div class="value">$4,267.83<span>28.45 SOL</span></div></div>
+          </div>
+        </aside>
+
+        <section class="panel market">
+          <div class="market-head"><h2>Market</h2><input class="search" id="search" type="search" placeholder="Search asset" aria-label="Search asset"></div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>Asset</th><th>Price</th><th>24h</th><th>7d</th><th>Action</th></tr></thead>
+              <tbody id="marketRows">
+                <tr data-name="Bitcoin BTC"><td><div class="market-coin"><div class="coin" style="background:#f7931a">₿</div><div>Bitcoin <small>BTC</small></div></div></td><td>$69,020.18</td><td class="up">+2.84%</td><td><svg class="mini-chart" viewBox="0 0 86 32"><path d="M1 26 C12 24 18 28 27 19 S42 23 50 14 S66 17 85 6" fill="none" stroke="#2dd4a2" stroke-width="2"/></svg></td><td><button class="trade" data-asset="Bitcoin" data-price="69020.18">Trade</button></td></tr>
+                <tr data-name="Ethereum ETH"><td><div class="market-coin"><div class="coin" style="background:#627eea">◆</div><div>Ethereum <small>ETH</small></div></div></td><td>$2,899.07</td><td class="up">+1.62%</td><td><svg class="mini-chart" viewBox="0 0 86 32"><path d="M1 23 C12 20 18 25 27 17 S42 22 50 12 S66 14 85 8" fill="none" stroke="#2dd4a2" stroke-width="2"/></svg></td><td><button class="trade" data-asset="Ethereum" data-price="2899.07">Trade</button></td></tr>
+                <tr data-name="Tether USDT"><td><div class="market-coin"><div class="coin" style="background:#26a17b">₮</div><div>Tether <small>USDT</small></div></div></td><td>$1.00</td><td class="down">-0.02%</td><td><svg class="mini-chart" viewBox="0 0 86 32"><path d="M1 12 C16 10 22 14 34 12 S48 18 60 15 S76 16 85 14" fill="none" stroke="#f06478" stroke-width="2"/></svg></td><td><button class="trade" data-asset="Tether" data-price="1.00">Trade</button></td></tr>
+                <tr data-name="Solana SOL"><td><div class="market-coin"><div class="coin" style="background:#d24b92">S</div><div>Solana <small>SOL</small></div></div></td><td>$150.01</td><td class="up">+4.21%</td><td><svg class="mini-chart" viewBox="0 0 86 32"><path d="M1 27 C10 20 18 25 27 18 S42 21 53 12 S70 10 85 4" fill="none" stroke="#2dd4a2" stroke-width="2"/></svg></td><td><button class="trade" data-asset="Solana" data-price="150.01">Trade</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="tradeModal" role="dialog" aria-modal="true" aria-labelledby="tradeTitle">
+    <div class="modal">
+      <div class="modal-head"><h2 id="tradeTitle">Trade Bitcoin</h2><button class="close" id="closeTrade" aria-label="Close">×</button></div>
+      <div class="trade-tabs"><button class="active" data-mode="buy">Buy</button><button data-mode="sell">Sell</button></div>
+      <div class="field"><label for="tradeAmount">Amount (USD)</label><input id="tradeAmount" type="number" min="1" step="1" value="100" inputmode="decimal"></div>
+      <div class="order-summary"><span>Estimated <strong id="estimatedAmount">0.001449 BTC</strong></span><span>Fee <strong>$1.00</strong></span></div>
+      <button class="submit-order" id="submitOrder">Place demo buy order</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status">Demo order placed</div>
+
+  <script>
+    const chartLines = {
+      "1D": ["M0 142 C45 130 74 151 112 138 C150 125 180 142 220 118 C260 94 300 122 340 104 C390 82 425 118 470 90 C520 58 560 74 610 54 C650 38 674 48 700 36", "M0 142 C45 130 74 151 112 138 C150 125 180 142 220 118 C260 94 300 122 340 104 C390 82 425 118 470 90 C520 58 560 74 610 54 C650 38 674 48 700 36"],
+      "1W": ["M0 164 C55 158 72 132 118 145 C165 158 205 116 248 126 C292 136 330 92 370 108 C414 124 452 78 498 92 C548 108 594 56 640 70 C668 80 686 52 700 44", "M0 164 C55 158 72 132 118 145 C165 158 205 116 248 126 C292 136 330 92 370 108 C414 124 452 78 498 92 C548 108 594 56 640 70 C668 80 686 52 700 44"],
+      "1M": ["M0 150 C38 146 55 168 92 158 C132 146 142 127 180 134 C220 143 237 112 275 119 C318 127 338 100 375 106 C414 112 434 71 472 82 C512 94 530 62 568 69 C612 77 648 38 700 48", "M0 150 C38 146 55 168 92 158 C132 146 142 127 180 134 C220 143 237 112 275 119 C318 127 338 100 375 106 C414 112 434 71 472 82 C512 94 530 62 568 69 C612 77 648 38 700 48"],
+      "1Y": ["M0 184 C38 178 70 188 112 162 C154 136 196 154 238 134 C280 114 322 142 362 112 C402 82 446 106 488 78 C530 50 572 74 610 52 C650 30 676 44 700 20", "M0 184 C38 178 70 188 112 162 C154 136 196 154 238 134 C280 114 322 142 362 112 C402 82 446 106 488 78 C530 50 572 74 610 52 C650 30 676 44 700 20"]
+    };
+    document.querySelectorAll(".range-tabs button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".range-tabs button").forEach(tab => tab.classList.remove("active"));
+        button.classList.add("active");
+        const line = chartLines[button.dataset.range][0];
+        document.getElementById("chartLine").setAttribute("d", line);
+        document.getElementById("chartArea").setAttribute("d", line + " L700 205 L0 205 Z");
+      });
+    });
+
+    document.getElementById("search").addEventListener("input", event => {
+      const query = event.target.value.toLowerCase();
+      document.querySelectorAll("#marketRows tr").forEach(row => {
+        row.hidden = !row.dataset.name.toLowerCase().includes(query);
+      });
+    });
+
+    document.querySelectorAll(".nav-item").forEach(item => item.addEventListener("click", () => {
+      document.querySelectorAll(".nav-item").forEach(nav => nav.classList.remove("active"));
+      item.classList.add("active");
+    }));
+
+    const modal = document.getElementById("tradeModal");
+    let activeAsset = "Bitcoin";
+    let activePrice = 69020.18;
+    let tradeMode = "buy";
+    function openTrade(asset = "Bitcoin", price = 69020.18) {
+      activeAsset = asset; activePrice = price;
+      document.getElementById("tradeTitle").textContent = `Trade ${asset}`;
+      modal.classList.add("open");
+      updateEstimate();
+      document.getElementById("tradeAmount").focus();
+    }
+    document.getElementById("openTrade").addEventListener("click", () => openTrade());
+    document.querySelectorAll(".trade").forEach(button => button.addEventListener("click", () => openTrade(button.dataset.asset, Number(button.dataset.price))));
+    document.getElementById("closeTrade").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", event => { if (event.target === modal) modal.classList.remove("open"); });
+    document.querySelectorAll(".trade-tabs button").forEach(button => button.addEventListener("click", () => {
+      document.querySelectorAll(".trade-tabs button").forEach(tab => tab.classList.remove("active"));
+      button.classList.add("active"); tradeMode = button.dataset.mode;
+      document.getElementById("submitOrder").textContent = `Place demo ${tradeMode} order`;
+    }));
+    function updateEstimate() {
+      const amount = Number(document.getElementById("tradeAmount").value) || 0;
+      const units = amount / activePrice;
+      document.getElementById("estimatedAmount").textContent = `${units < 1 ? units.toFixed(6) : units.toFixed(4)} ${activeAsset === "Bitcoin" ? "BTC" : activeAsset === "Ethereum" ? "ETH" : activeAsset === "Tether" ? "USDT" : "SOL"}`;
+    }
+    document.getElementById("tradeAmount").addEventListener("input", updateEstimate);
+    document.getElementById("submitOrder").addEventListener("click", () => {
+      modal.classList.remove("open");
+      const toast = document.getElementById("toast");
+      toast.textContent = `Demo ${tradeMode} order for ${activeAsset} placed`;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    });
+  </script>
+</body>
+</html>
